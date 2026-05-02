@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}信用中心 - 校园二手交易平台{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <h5 class="card-title">当前信用分</h5>
+                <p class="display-4 text-primary">{{ user.credit_score }}</p>
+                <p class="text-muted">满分 100 分</p>
+                <div class="progress" style="height: 20px;">
+                    <div class="progress-bar {% if user.credit_score >= 80 %}bg-success{% elif user.credit_score >= 60 %}bg-warning{% else %}bg-danger{% endif %}" 
+                         style="width: {{ user.credit_score }}%;">
+                        {{ user.credit_score }}%
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header">
+                <i class="bi bi-info-circle"></i> 信用说明
+            </div>
+            <div class="card-body small">
+                <ul class="list-unstyled">
+                    <li class="mb-2">
+                        <span class="text-success"><i class="bi bi-plus-circle"></i> 完成交易</span>
+                        <span class="text-muted">+5 分</span>
+                    </li>
+                    <li class="mb-2">
+                        <span class="text-success"><i class="bi bi-plus-circle"></i> 获得好评</span>
+                        <span class="text-muted">+2 分</span>
+                    </li>
+                    <li class="mb-2">
+                        <span class="text-danger"><i class="bi bi-dash-circle"></i> 被举报核实</span>
+                        <span class="text-muted">-10 分</span>
+                    </li>
+                    <li>
+                        <span class="text-danger"><i class="bi bi-dash-circle"></i> 恶意评价</span>
+                        <span class="text-muted">-5 分</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-clock-history"></i> 信用记录
+            </div>
+            <div class="card-body">
+                {% if records %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>时间</th>
+                                    <th>类型</th>
+                                    <th>分数</th>
+                                    <th>原因</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for record in records %}
+                                    <tr>
+                                        <td class="text-muted small">{{ record.created_at|date:"Y-m-d H:i" }}</td>
+                                        <td>
+                                            {% if record.type == 'positive' %}
+                                                <span class="badge bg-success">加分</span>
+                                            {% else %}
+                                                <span class="badge bg-danger">扣分</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="{% if record.type == 'positive' %}text-success{% else %}text-danger{% endif %}">
+                                            {% if record.type == 'positive' %}+{% endif %}{{ record.score }}
+                                        </td>
+                                        <td>{{ record.reason }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-center text-muted py-3">暂无信用记录</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

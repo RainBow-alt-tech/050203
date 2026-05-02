@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}封禁用户 - 校园二手交易平台{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <i class="bi bi-ban"></i> 封禁用户
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle"></i> 
+                    您正在封禁用户: <strong>{{ user.username }}</strong>
+                </div>
+                
+                <div class="border p-3 rounded mb-4">
+                    <div class="d-flex align-items-center">
+                        <img src="{{ user.avatar.url }}" alt="头像" class="avatar-md me-3">
+                        <div>
+                            <h5>{{ user.username }}</h5>
+                            <p class="text-muted mb-0">邮箱: {{ user.email }}</p>
+                            <p class="text-muted mb-0">信用分: {{ user.credit_score }}</p>
+                            <p class="text-muted mb-0">注册时间: {{ user.date_joined|date:"Y-m-d H:i" }}</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label class="form-label">封禁原因</label>
+                        <textarea name="reason" class="form-control" rows="3" placeholder="请填写封禁原因..." required></textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">封禁时长</label>
+                        <select name="days" class="form-select">
+                            <option value="">永久封禁</option>
+                            <option value="7">7天</option>
+                            <option value="15">15天</option>
+                            <option value="30">30天</option>
+                        </select>
+                        <div class="form-text text-muted">选择"永久封禁"则不会自动解封</div>
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-danger" onclick="return confirm('确定封禁该用户？')">
+                            <i class="bi bi-ban"></i> 确认封禁
+                        </button>
+                        <a href="{% url 'management:user_list' %}" class="btn btn-secondary">
+                            取消
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}我的举报 - 校园二手交易平台{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">
+    <i class="bi bi-flag"></i> 我的举报
+</h2>
+
+{% if reports %}
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead class="table-light">
+                <tr>
+                    <th>举报编号</th>
+                    <th>举报类型</th>
+                    <th>举报原因</th>
+                    <th>状态</th>
+                    <th>举报时间</th>
+                    <th>处理结果</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for report in reports %}
+                    <tr>
+                        <td>#{{ report.id }}</td>
+                        <td>{{ report.get_type_display }}</td>
+                        <td>{{ report.reason }}</td>
+                        <td>
+                            <span class="badge 
+                                {% if report.status == 'pending' %}bg-warning
+                                {% elif report.status == 'processing' %}bg-primary
+                                {% elif report.status == 'resolved' %}bg-success
+                                {% else %}bg-secondary{% endif %}">
+                                {{ report.get_status_display }}
+                            </span>
+                        </td>
+                        <td>{{ report.created_at|date:"Y-m-d H:i" }}</td>
+                        <td>
+                            {% if report.handle_result %}
+                                {{ report.handle_result }}
+                            {% else %}
+                                <span class="text-muted">待处理</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="text-center py-5">
+        <i class="bi bi-flag" style="font-size: 4rem; color: #ccc;"></i>
+        <p class="text-muted mt-3">暂无举报记录</p>
+    </div>
+{% endif %}
+{% endblock %}

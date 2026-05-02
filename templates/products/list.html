@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+{% block title %}校园二手交易平台{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-3">
+        <div class="card mb-3">
+            <div class="card-header bg-primary text-white">
+                <i class="bi bi-tags"></i> 商品分类
+            </div>
+            <div class="list-group list-group-flush">
+                <a href="{% url 'products:product_list' %}" class="list-group-item list-group-item-action {% if not selected_category %}active{% endif %}">
+                    全部商品
+                </a>
+                {% for category in categories %}
+                    <a href="{% url 'products:product_list' %}?category={{ category.id }}" 
+                       class="list-group-item list-group-item-action {% if selected_category == category.id|stringformat:'s' %}active{% endif %}">
+                        {{ category.name }}
+                    </a>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <div class="card mb-3">
+            <div class="card-header bg-primary text-white">
+                <i class="bi bi-filter"></i> 筛选条件
+            </div>
+            <div class="card-body">
+                <form method="get">
+                    <div class="mb-3">
+                        <label class="form-label">商品类型</label>
+                        <select name="type" class="form-select">
+                            <option value="">全部</option>
+                            <option value="sell" {% if product_type == 'sell' %}selected{% endif %}>出售</option>
+                            <option value="buy" {% if product_type == 'buy' %}selected{% endif %}>求购</option>
+                            <option value="free" {% if product_type == 'free' %}selected{% endif %}>免费赠送</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">价格范围</label>
+                        <div class="input-group mb-2">
+                            <span class="input-group-text">¥</span>
+                            <input type="number" name="min_price" class="form-control" placeholder="最低价" value="{{ min_price }}">
+                            <span class="input-group-text">-</span>
+                            <input type="number" name="max_price" class="form-control" placeholder="最高价" value="{{ max_price }}">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">排序方式</label>
+                        <select name="sort" class="form-select">
+                            <option value="-created_at" {% if sort_by == '-created_at' %}selected{% endif %}>最新发布</option>
+                            <option value="price" {% if sort_by == 'price' %}selected{% endif %}>价格从低到高</option>
+                            <option value="-price" {% if sort_by == '-price' %}selected{% endif %}>价格从高到低</option>
+                            <option value="-views" {% if sort_by == '-views' %}selected{% endif %}>最多浏览</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-funnel"></i> 应用筛选
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-9">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4>
+                {% if keyword %}
+                    搜索 "{{ keyword }}" 的结果
+                {% elif product_type == 'sell' %}
+                    出售商品
+                {% elif product_type == 'buy' %}
+                    求购专区
+                {% elif product_type == 'free' %}
+                    免费赠送
+                {% else %}
+                    全部商品
+                {% endif %}
+                <small class="text-muted">({{ products.paginator.count }} 件)</small>
+            </h4>
+            {% if user.is_authenticated %}
+                <a href="{% url 'products:product_create' %}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle"></i> 发布商品
+                </a>
+            {% endif %}
+        </div>
+        
+        {% if products %}
+            <div class="row">
+                {% for product in products %}
+                    <div class="col-md-4 col-lg-3 mb-4">
+                        <div class="card product-card h-100">
+                            <div class="position-relative">
+                                {% if product.images.first %}
+                                    <img src="{{ product.images.first.image.url }}" class="card-img-top" alt="{{ product.title }}" style="height: 200px; object-fit: cover;">
+                                {% else %}
+                                    <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                                        <i class="bi bi-image text-secondary" style="font-size: 3rem;"></i>
+                                    </div>
+                                {% endif %}
+                                <span class="badge 
+                                    {% if product.type == 'sell' %}badge-sell
+                                    {% elif product.type == 'buy' %}badge-buy
+                                    {% else %}badge-free{% endif %} 
+                                    position-absolute top-2 start-2">
+                                    {{ product.get_type_display }}
+                                </span>
+                            </div>
+                            <div class="card-body">
+                                <h5 class="card-title text-truncate">{{ product.title }}</h5>
+                                <p class="price">
+                                    {% if product.type == 'free' %}
+                                        免费
+                                    {% else %}
+                                        ¥{{ product.price }}
+                                        {% if product.original_price %}
+                                            <span class="original-price ms-2">¥{{ product.original_price }}</span>
+                                        {% endif %}
+                                    {% endif %}
+                                </p>
+                                <p class="card-text text-muted small">
+                                    <i class="bi bi-eye"></i> {{ product.views }}
+                                    <span class="ms-2"><i class="bi bi-heart"></i> {{ product.favorited_by.count }}</span>
+                                </p>
+                                <p class="card-text text-muted small">
+                                    <i class="bi bi-person"></i> {{ product.seller.username }}
+                                    {% if product.seller.campus %}
+                                        <span class="ms-2"><i class="bi bi-geo-alt"></i> {{ product.seller.campus.name }}</span>
+                                    {% endif %}
+                                </p>
+                            </div>
+                            <div class="card-footer bg-transparent">
+                                <a href="{% url 'products:product_detail' pk=product.pk %}" class="btn btn-outline-primary w-100">
+                                    查看详情
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+            
+            {% if products.has_other_pages %}
+                <nav aria-label="Page navigation">
+                    <ul class="pagination justify-content-center">
+                        {% if products.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ products.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                                    上一页
+                                </a>
+                            </li>
+                        {% else %}
+                            <li class="page-item disabled"><span class="page-link">上一页</span></li>
+                        {% endif %}
+                        
+                        {% for i in products.paginator.page_range %}
+                            {% if products.number == i %}
+                                <li class="page-item active"><span class="page-link">{{ i }}</span></li>
+                            {% elif i > products.number|add:'-3' and i < products.number|add:'3' %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ i }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                                        {{ i }}
+                                    </a>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% if products.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ products.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                                    下一页
+                                </a>
+                            </li>
+                        {% else %}
+                            <li class="page-item disabled"><span class="page-link">下一页</span></li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            {% endif %}
+        {% else %}
+            <div class="text-center py-5">
+                <i class="bi bi-search" style="font-size: 4rem; color: #ccc;"></i>
+                <p class="text-muted mt-3">暂无符合条件的商品</p>
+                <a href="{% url 'products:product_list' %}" class="btn btn-primary">
+                    查看全部商品
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

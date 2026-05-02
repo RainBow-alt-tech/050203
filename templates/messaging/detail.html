@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}站内消息 - 校园二手交易平台{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <i class="bi bi-envelope"></i> 消息列表
+            </div>
+            <div class="list-group list-group-flush" style="max-height: 600px; overflow-y: auto;">
+                <a href="{% url 'messaging:conversation_list' %}" class="list-group-item list-group-item-action">
+                    <i class="bi bi-arrow-left"></i> 返回列表
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-8">
+        <div class="card h-100 d-flex flex-column">
+            <div class="card-header d-flex align-items-center">
+                <img src="{{ other_user.avatar.url }}" alt="头像" class="avatar-sm me-2">
+                <div>
+                    <h6 class="mb-0">{{ other_user.username }}</h6>
+                    {% if conversation.product %}
+                        <small class="text-muted">
+                            关于: <a href="{% url 'products:product_detail' pk=conversation.product.pk %}">{{ conversation.product.title }}</a>
+                        </small>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="flex-grow-1 overflow-auto p-3" style="max-height: 400px;">
+                {% for message in messages %}
+                    <div class="d-flex {% if message.sender == user %}justify-content-end{% else %}justify-content-start{% endif %} mb-3">
+                        {% if message.sender != user %}
+                            <img src="{{ message.sender.avatar.url }}" alt="头像" class="avatar-sm me-2">
+                        {% endif %}
+                        <div class="message-bubble {% if message.sender == user %}message-sent{% else %}message-received{% endif %}">
+                            <p class="mb-1">{{ message.content }}</p>
+                            <small class="{% if message.sender == user %}text-white-50{% else %}text-muted{% endif %}">
+                                {{ message.created_at|date:"H:i" }}
+                                {% if message.is_read and message.sender == user %}
+                                    <span class="ms-1"><i class="bi bi-check-all"></i></span>
+                                {% endif %}
+                            </small>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="text-center text-muted py-5">
+                        暂无消息记录
+                    </div>
+                {% endfor %}
+            </div>
+            
+            <div class="card-footer">
+                <form method="post" class="d-flex">
+                    {% csrf_token %}
+                    <textarea name="content" class="form-control me-2" rows="1" placeholder="输入消息..." required></textarea>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-send"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

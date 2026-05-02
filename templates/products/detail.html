@@ -1,0 +1,259 @@
+{% extends "base.html" %}
+{% block title %}{{ product.title }} - 校园二手交易平台{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div id="productCarousel" class="carousel slide" data-bs-ride="carousel">
+                {% if product.images.all %}
+                    <div class="carousel-inner">
+                        {% for image in product.images.all %}
+                            <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                                <img src="{{ image.image.url }}" class="d-block w-100" alt="{{ product.title }}" style="height: 400px; object-fit: contain;">
+                            </div>
+                        {% endfor %}
+                    </div>
+                    {% if product.images.all|length > 1 %}
+                        <button class="carousel-control-prev" type="button" data-bs-target="#productCarousel" data-bs-slide="prev">
+                            <span class="carousel-control-prev-icon bg-dark rounded p-3"></span>
+                        </button>
+                        <button class="carousel-control-next" type="button" data-bs-target="#productCarousel" data-bs-slide="next">
+                            <span class="carousel-control-next-icon bg-dark rounded p-3"></span>
+                        </button>
+                    {% endif %}
+                {% else %}
+                    <div class="d-flex align-items-center justify-content-center bg-light" style="height: 400px;">
+                        <i class="bi bi-image text-secondary" style="font-size: 5rem;"></i>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-info-circle"></i> 商品详情
+            </div>
+            <div class="card-body">
+                <h3 class="card-title">{{ product.title }}</h3>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <p class="display-6 text-danger">
+                            {% if product.type == 'free' %}
+                                免费
+                            {% else %}
+                                ¥{{ product.price }}
+                                {% if product.original_price %}
+                                    <small class="text-muted text-decoration-line-through ms-2">¥{{ product.original_price }}</small>
+                                {% endif %}
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="col-md-6 text-md-end">
+                        <span class="badge 
+                            {% if product.type == 'sell' %}bg-primary
+                            {% elif product.type == 'buy' %}bg-success
+                            {% else %}bg-warning text-dark{% endif %} 
+                            me-2">
+                            {{ product.get_type_display }}
+                        </span>
+                        {% if product.is_new %}
+                            <span class="badge bg-info me-2">全新</span>
+                        {% endif %}
+                        {% if product.is_negotiable %}
+                            <span class="badge bg-secondary">可议价</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <hr>
+                <h5>商品描述</h5>
+                <p class="card-text">{{ product.description|linebreaks }}</p>
+                <hr>
+                <div class="row">
+                    <div class="col-md-4">
+                        <strong><i class="bi bi-tag"></i> 分类：</strong>
+                        {{ product.category.name|default:"未分类" }}
+                    </div>
+                    <div class="col-md-4">
+                        <strong><i class="bi bi-eye"></i> 浏览：</strong>
+                        {{ product.views }} 次
+                    </div>
+                    <div class="col-md-4">
+                        <strong><i class="bi bi-heart"></i> 收藏：</strong>
+                        {{ product.favorited_by.count }} 人
+                    </div>
+                </div>
+                {% if product.location %}
+                <div class="row mt-2">
+                    <div class="col-md-12">
+                        <strong><i class="bi bi-geo-alt"></i> 自提点：</strong>
+                        {{ product.location.name }} - {{ product.location.location }}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-chat-dots"></i> 商品评论 ({{ comments|length }})
+            </div>
+            <div class="card-body">
+                {% if user.is_authenticated %}
+                    <form method="post" action="{% url 'products:comment_create' pk=product.pk %}" class="mb-4">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <textarea name="content" class="form-control" rows="3" placeholder="发表评论..." required></textarea>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="form-check">
+                                <input type="checkbox" name="is_anonymous" class="form-check-input" id="anonymous">
+                                <label class="form-check-label" for="anonymous">匿名评论</label>
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-send"></i> 发表评论
+                            </button>
+                        </div>
+                    </form>
+                {% else %}
+                    <div class="alert alert-info mb-4">
+                        <a href="{% url 'users:login' %}">登录</a> 后才能发表评论
+                    </div>
+                {% endif %}
+                
+                {% for comment in comments %}
+                    <div class="border-bottom pb-3 mb-3">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div class="d-flex">
+                                <img src="{{ comment.user.avatar.url }}" alt="头像" class="avatar-md me-3">
+                                <div>
+                                    <h6 class="mb-1">
+                                        {% if comment.is_anonymous %}
+                                            匿名用户
+                                        {% else %}
+                                            {{ comment.user.username }}
+                                        {% endif %}
+                                        <small class="text-muted ms-2">{{ comment.created_at|date:"Y-m-d H:i" }}</small>
+                                    </h6>
+                                    <p class="mb-0">{{ comment.content }}</p>
+                                </div>
+                            </div>
+                            {% if user.is_authenticated %}
+                                <button class="btn btn-link text-muted btn-sm">
+                                    <i class="bi bi-reply"></i> 回复
+                                </button>
+                            {% endif %}
+                        </div>
+                        
+                        {% for reply in comment.replies.all %}
+                            <div class="ms-5 mt-2 border-start ps-3">
+                                <div class="d-flex">
+                                    <img src="{{ reply.user.avatar.url }}" alt="头像" class="avatar-sm me-2">
+                                    <div>
+                                        <h6 class="mb-1">
+                                            {% if reply.is_anonymous %}
+                                                匿名用户
+                                            {% else %}
+                                                {{ reply.user.username }}
+                                            {% endif %}
+                                            <small class="text-muted ms-2">{{ reply.created_at|date:"Y-m-d H:i" }}</small>
+                                        </h6>
+                                        <p class="mb-0 small">{{ reply.content }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% empty %}
+                    <p class="text-center text-muted py-3">暂无评论，快来抢沙发吧！</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card mb-4 sticky-top" style="top: 20px;">
+            <div class="card-header bg-primary text-white">
+                <i class="bi bi-person"></i> 卖家信息
+            </div>
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-3">
+                    <img src="{{ product.seller.avatar.url }}" alt="头像" class="avatar-md me-3">
+                    <div>
+                        <h5 class="mb-0">{{ product.seller.username }}</h5>
+                        <small class="text-muted">
+                            信用分: <span class="{% if product.seller.credit_score >= 80 %}text-success{% elif product.seller.credit_score >= 60 %}text-warning{% else %}text-danger{% endif %}">
+                                {{ product.seller.credit_score }}
+                            </span>
+                        </small>
+                    </div>
+                </div>
+                {% if product.seller.campus %}
+                <p class="mb-2">
+                    <i class="bi bi-geo-alt"></i> {{ product.seller.campus.name }}
+                </p>
+                {% endif %}
+                <p class="mb-2">
+                    <i class="bi bi-box"></i> 发布商品: {{ product.seller.products.count }} 件
+                </p>
+                <p class="mb-0">
+                    <i class="bi bi-calendar"></i> 注册于: {{ product.seller.date_joined|date:"Y-m-d" }}
+                </p>
+            </div>
+            <div class="card-footer bg-transparent">
+                {% if user.is_authenticated %}
+                    {% if user != product.seller %}
+                        <div class="d-grid gap-2">
+                            <a href="{% url 'messaging:conversation_start_product' user_id=product.seller.id product_id=product.id %}" 
+                               class="btn btn-outline-primary">
+                                <i class="bi bi-envelope"></i> 发私信
+                            </a>
+                            
+                            {% if product.type == 'sell' and product.status == 'active' %}
+                                <form method="post" action="{% url 'products:buy_request' pk=product.pk %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-danger w-100">
+                                        <i class="bi bi-bag"></i> 我要买
+                                    </button>
+                                </form>
+                            {% endif %}
+                            
+                            <form method="post" action="{% if is_favorite %}{% url 'users:favorite_remove' product_id=product.pk %}{% else %}{% url 'users:favorite_add' product_id=product.pk %}{% endif %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn {% if is_favorite %}btn-outline-danger{% else %}btn-outline-secondary{% endif %} w-100">
+                                    <i class="bi {% if is_favorite %}bi-heart-fill{% else %}bi-heart{% endif %}"></i> 
+                                    {% if is_favorite %}取消收藏{% else %}收藏商品{% endif %}
+                                </button>
+                            </form>
+                        </div>
+                    {% else %}
+                        <div class="d-grid gap-2">
+                            <a href="{% url 'products:product_edit' pk=product.pk %}" class="btn btn-primary">
+                                <i class="bi bi-pencil"></i> 编辑商品
+                            </a>
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <div class="d-grid">
+                        <a href="{% url 'users:login' %}" class="btn btn-primary">
+                            登录后购买
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-exclamation-triangle"></i> 举报
+            </div>
+            <div class="card-body text-center">
+                <p class="text-muted small">如果发现商品违规，请点击下方按钮举报</p>
+                <a href="{% url 'campus:report_create' %}?type=product&id={{ product.id }}" class="btn btn-outline-danger btn-sm">
+                    <i class="bi bi-flag"></i> 举报此商品
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}审核商品 - 校园二手交易平台{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <i class="bi bi-box"></i> 商品详情
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        {% if product.images.first %}
+                            <img src="{{ product.images.first.image.url }}" class="img-thumbnail" alt="{{ product.title }}" style="height: 150px; object-fit: cover;">
+                        {% else %}
+                            <div class="bg-light d-flex align-items-center justify-content-center" style="height: 150px;">
+                                <i class="bi bi-image text-secondary" style="font-size: 3rem;"></i>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-9">
+                        <h4>{{ product.title }}</h4>
+                        <p class="text-danger fw-bold display-6">¥{{ product.price }}</p>
+                        <p class="text-muted">
+                            <strong>卖家:</strong> {{ product.seller.username }}
+                            <span class="ms-3"><strong>分类:</strong> {{ product.category.name|default:"未分类" }}</span>
+                        </p>
+                        <p class="text-muted">
+                            <strong>类型:</strong> {{ product.get_type_display }}
+                            <span class="ms-3"><strong>状态:</strong> {{ product.get_status_display }}</span>
+                        </p>
+                    </div>
+                </div>
+                <hr>
+                <h5>商品描述</h5>
+                <p>{{ product.description|linebreaks }}</p>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <i class="bi bi-check-circle"></i> 审核操作
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label class="form-label">处理方式</label>
+                        <div class="btn-group w-100" role="group">
+                            <input type="radio" class="btn-check" name="action" id="action-approve" value="approve" checked>
+                            <label class="btn btn-outline-success" for="action-approve">
+                                <i class="bi bi-check-circle"></i> 通过审核
+                            </label>
+                            <input type="radio" class="btn-check" name="action" id="action-reject" value="reject">
+                            <label class="btn btn-outline-danger" for="action-reject">
+                                <i class="bi bi-x-circle"></i> 拒绝审核
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">原因/备注</label>
+                        <textarea name="reason" class="form-control" rows="3" placeholder="请填写审核原因..."></textarea>
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> 确认操作
+                        </button>
+                        <a href="{% url 'management:product_audit_list' %}" class="btn btn-secondary">
+                            返回
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

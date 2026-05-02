@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}处理举报 - 校园二手交易平台{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <i class="bi bi-flag"></i> 举报详情
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>举报类型:</strong> {{ report.get_type_display }}
+                    </div>
+                    <div class="col-md-6">
+                        <strong>当前状态:</strong> 
+                        <span class="badge 
+                            {% if report.status == 'pending' %}bg-warning
+                            {% elif report.status == 'processing' %}bg-primary
+                            {% else %}bg-secondary{% endif %}">
+                            {{ report.get_status_display }}
+                        </span>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>举报人:</strong> {{ report.reporter.username }}
+                    </div>
+                    <div class="col-md-6">
+                        <strong>举报时间:</strong> {{ report.created_at|date:"Y-m-d H:i" }}
+                    </div>
+                </div>
+                
+                {% if report.reported_user %}
+                <div class="row mb-3">
+                    <div class="col-12">
+                        <strong>被举报用户:</strong> 
+                        <a href="#">{{ report.reported_user.username }}</a>
+                    </div>
+                </div>
+                {% endif %}
+                
+                {% if report.product %}
+                <div class="row mb-3">
+                    <div class="col-12">
+                        <strong>相关商品:</strong> 
+                        <a href="{% url 'products:product_detail' pk=report.product.pk %}">{{ report.product.title }}</a>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <h6 class="fw-bold mt-4">举报原因</h6>
+                <p>{{ report.reason }}</p>
+                
+                <h6 class="fw-bold">详细描述</h6>
+                <p>{{ report.description }}</p>
+                
+                {% if report.evidence %}
+                <h6 class="fw-bold">证据图片</h6>
+                <img src="{{ report.evidence.url }}" class="img-thumbnail" alt="证据图片" style="max-width: 300px;">
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <i class="bi bi-gear"></i> 处理举报
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label class="form-label">处理方式</label>
+                        <div class="btn-group w-100" role="group">
+                            <input type="radio" class="btn-check" name="action" id="action-resolve" value="resolve" checked>
+                            <label class="btn btn-outline-success" for="action-resolve">
+                                <i class="bi bi-check-circle"></i> 处理通过
+                            </label>
+                            <input type="radio" class="btn-check" name="action" id="action-reject" value="reject">
+                            <label class="btn btn-outline-secondary" for="action-reject">
+                                <i class="bi bi-x-circle"></i> 驳回举报
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">处理结果</label>
+                        <textarea name="result" class="form-control" rows="4" placeholder="请填写处理结果..." required></textarea>
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> 确认处理
+                        </button>
+                        <a href="{% url 'management:report_list' %}" class="btn btn-secondary">
+                            返回
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

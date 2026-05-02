@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}校区自提点 - 校园二手交易平台{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">
+    <i class="bi bi-geo-alt"></i> 校区自提点
+</h2>
+
+{% if campuses %}
+    {% for campus in campuses %}
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <i class="bi bi-building"></i> {{ campus.name }}
+            </div>
+            <div class="card-body">
+                <p class="text-muted mb-3">
+                    <i class="bi bi-geo-alt"></i> {{ campus.address }}
+                </p>
+                
+                <h5 class="mb-3">自提点列表</h5>
+                {% if campus.pickup_points.all %}
+                    <div class="row">
+                        {% for point in campus.pickup_points.all %}
+                            <div class="col-md-6 mb-3">
+                                <div class="card h-100">
+                                    <div class="card-body">
+                                        <h6 class="card-title">
+                                            <i class="bi bi-geo-alt-fill text-primary"></i>
+                                            {{ point.name }}
+                                        </h6>
+                                        <p class="card-text text-muted small mb-0">
+                                            <i class="bi bi-geo-alt"></i> {{ point.location }}
+                                        </p>
+                                        {% if point.description %}
+                                        <p class="card-text text-muted small mt-2 mb-0">
+                                            {{ point.description }}
+                                        </p>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted">暂无自提点信息</p>
+                {% endif %}
+            </div>
+        </div>
+    {% endfor %}
+{% else %}
+    <div class="text-center py-5">
+        <i class="bi bi-geo-alt" style="font-size: 4rem; color: #ccc;"></i>
+        <p class="text-muted mt-3">暂无校区信息</p>
+    </div>
+{% endif %}
+{% endblock %}

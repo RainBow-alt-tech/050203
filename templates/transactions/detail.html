@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+{% block title %}交易详情 - 校园二手交易平台{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <i class="bi bi-receipt"></i> 交易详情
+            </div>
+            <div class="card-body">
+                <div class="row mb-4">
+                    <div class="col-md-4">
+                        <strong>交易编号:</strong> #{{ transaction.id }}
+                    </div>
+                    <div class="col-md-4">
+                        <strong>状态:</strong>
+                        <span class="badge 
+                            {% if transaction.status == 'pending' %}bg-warning
+                            {% elif transaction.status == 'confirmed' %}bg-primary
+                            {% elif transaction.status == 'completed' %}bg-success
+                            {% elif transaction.status == 'cancelled' %}bg-secondary
+                            {% else %}bg-danger{% endif %}">
+                            {{ transaction.get_status_display }}
+                        </span>
+                    </div>
+                    <div class="col-md-4">
+                        <strong>创建时间:</strong> {{ transaction.created_at|date:"Y-m-d H:i" }}
+                    </div>
+                </div>
+                
+                <h5>商品信息</h5>
+                <div class="border p-3 rounded mb-4">
+                    <div class="d-flex">
+                        {% if transaction.product.images.first %}
+                            <img src="{{ transaction.product.images.first.image.url }}" class="img-thumbnail me-3" alt="{{ transaction.product.title }}" style="width: 100px; height: 100px; object-fit: cover;">
+                        {% else %}
+                            <div class="bg-light d-flex align-items-center justify-content-center me-3" style="width: 100px; height: 100px;">
+                                <i class="bi bi-image text-secondary"></i>
+                            </div>
+                        {% endif %}
+                        <div>
+                            <h6 class="fw-bold">{{ transaction.product.title }}</h6>
+                            <p class="text-danger fw-bold mb-1">¥{{ transaction.price }}</p>
+                            <a href="{% url 'products:product_detail' pk=transaction.product.pk %}" class="text-muted small">
+                                查看商品详情 <i class="bi bi-box-arrow-up-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <h5>交易双方</h5>
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="border p-3 rounded">
+                            <div class="d-flex align-items-center">
+                                <img src="{{ transaction.buyer.avatar.url }}" alt="头像" class="avatar-md me-3">
+                                <div>
+                                    <h6>{{ transaction.buyer.username }}</h6>
+                                    <p class="text-muted small mb-0">买家</p>
+                                    <p class="text-muted small mb-0">信用分: {{ transaction.buyer.credit_score }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="border p-3 rounded">
+                            <div class="d-flex align-items-center">
+                                <img src="{{ transaction.seller.avatar.url }}" alt="头像" class="avatar-md me-3">
+                                <div>
+                                    <h6>{{ transaction.seller.username }}</h6>
+                                    <p class="text-muted small mb-0">卖家</p>
+                                    <p class="text-muted small mb-0">信用分: {{ transaction.seller.credit_score }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                {% if transaction.pickup_point %}
+                <h5>自提点</h5>
+                <div class="border p-3 rounded mb-4">
+                    <p class="mb-0">
+                        <i class="bi bi-geo-alt text-primary"></i>
+                        <strong>{{ transaction.pickup_point.name }}</strong>
+                    </p>
+                    <p class="text-muted small mb-0">{{ transaction.pickup_point.location }}</p>
+                </div>
+                {% endif %}
+                
+                {% if transaction.meet_time %}
+                <h5>约定时间</h5>
+                <div class="border p-3 rounded mb-4">
+                    <p class="mb-0">
+                        <i class="bi bi-clock text-primary"></i>
+                        {{ transaction.meet_time|date:"Y-m-d H:i" }}
+                    </p>
+                </div>
+                {% endif %}
+                
+                {% if transaction.notes %}
+                <h5>备注</h5>
+                <div class="border p-3 rounded mb-4">
+                    <p class="mb-0">{{ transaction.notes }}</p>
+                </div>
+                {% endif %}
+                
+                <h5>操作记录</h5>
+                <div class="border p-3 rounded">
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2">
+                            <i class="bi bi-circle-fill text-primary"></i>
+                            <span class="text-muted small">{{ transaction.created_at|date:"Y-m-d H:i" }}</span>
+                            - 交易创建
+                        </li>
+                        {% if transaction.status != 'pending' %}
+                        <li class="mb-2">
+                            <i class="bi bi-circle-fill text-primary"></i>
+                            <span class="text-muted small">{{ transaction.updated_at|date:"Y-m-d H:i" }}</span>
+                            - 状态变更为: {{ transaction.get_status_display }}
+                        </li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        {% if transaction.status == 'completed' %}
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-star"></i> 交易评价
+            </div>
+            <div class="card-body">
+                {% if has_reviewed %}
+                    {% for review in reviews %}
+                        <div class="border p-3 rounded mb-3">
+                            <div class="d-flex align-items-center mb-2">
+                                <img src="{{ review.reviewer.avatar.url }}" alt="头像" class="avatar-sm me-2">
+                                <div>
+                                    <strong>
+                                        {% if review.is_anonymous %}匿名用户{% else %}{{ review.reviewer.username }}{% endif %}
+                                    </strong>
+                                    <span class="text-muted small ms-2">{{ review.created_at|date:"Y-m-d H:i" }}</span>
+                                </div>
+                            </div>
+                            <div class="mb-2">
+                                {% for i in "12345" %}
+                                    {% if forloop.counter <= review.rating %}
+                                        <i class="bi bi-star-fill text-warning"></i>
+                                    {% else %}
+                                        <i class="bi bi-star text-secondary"></i>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                            <p class="mb-0">{{ review.content }}</p>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-center">
+                        <a href="{% url 'transactions:review_create' transaction_pk=transaction.pk %}" class="btn btn-primary">
+                            <i class="bi bi-star"></i> 去评价
+                        </a>
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card sticky-top" style="top: 20px;">
+            <div class="card-header bg-primary text-white">
+                <i class="bi bi-gear"></i> 操作
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    {% if transaction.status == 'pending' and transaction.seller == user %}
+                        <a href="{% url 'transactions:transaction_confirm' pk=transaction.pk %}" class="btn btn-success">
+                            <i class="bi bi-check-circle"></i> 确认交易
+                        </a>
+                    {% endif %}
+                    
+                    {% if transaction.status == 'confirmed' or transaction.status == 'in_progress' %}
+                        <form method="post" action="{% url 'transactions:transaction_complete' pk=transaction.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-success w-100" onclick="return confirm('确认完成交易？')">
+                                <i class="bi bi-check-circle-fill"></i> 完成交易
+                            </button>
+                        </form>
+                    {% endif %}
+                    
+                    {% if transaction.status in 'pending,confirmed' %}
+                        <form method="post" action="{% url 'transactions:transaction_cancel' pk=transaction.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-danger w-100" onclick="return confirm('确定取消交易？')">
+                                <i class="bi bi-x-circle"></i> 取消交易
+                            </button>
+                        </form>
+                    {% endif %}
+                    
+                    <a href="{% url 'messaging:conversation_start_product' user_id=transaction.buyer.id product_id=transaction.product.id %}" 
+                       class="btn btn-outline-primary">
+                        <i class="bi bi-envelope"></i> 联系买家
+                    </a>
+                    <a href="{% url 'messaging:conversation_start_product' user_id=transaction.seller.id product_id=transaction.product.id %}" 
+                       class="btn btn-outline-primary">
+                        <i class="bi bi-envelope"></i> 联系卖家
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
