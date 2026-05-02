@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}举报管理 - 校园二手交易平台{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">
+    <i class="bi bi-flag"></i> 举报管理
+</h2>
+
+<ul class="nav nav-tabs mb-4">
+    <li class="nav-item">
+        <a class="nav-link {% if current_status == 'pending' %}active{% endif %}" href="{% url 'management:report_list' %}?status=pending">
+            待处理
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link {% if current_status == 'processing' %}active{% endif %}" href="{% url 'management:report_list' %}?status=processing">
+            处理中
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link {% if current_status == 'resolved' %}active{% endif %}" href="{% url 'management:report_list' %}?status=resolved">
+            已处理
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link {% if current_status == 'rejected' %}active{% endif %}" href="{% url 'management:report_list' %}?status=rejected">
+            已驳回
+        </a>
+    </li>
+</ul>
+
+{% if reports %}
+    {% for report in reports %}
+        <div class="card mb-3">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="badge 
+                        {% if report.status == 'pending' %}bg-warning
+                        {% elif report.status == 'processing' %}bg-primary
+                        {% elif report.status == 'resolved' %}bg-success
+                        {% else %}bg-secondary{% endif %} me-2">
+                        {{ report.get_status_display }}
+                    </span>
+                    <span class="badge bg-info">{{ report.get_type_display }}</span>
+                </div>
+                <small class="text-muted">{{ report.created_at|date:"Y-m-d H:i" }}</small>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-8">
+                        <h6 class="fw-bold">{{ report.reason }}</h6>
+                        <p class="text-muted mb-2">{{ report.description }}</p>
+                        <p class="text-muted small mb-0">
+                            举报人: <a href="#">{{ report.reporter.username }}</a>
+                            {% if report.reported_user %}
+                                <span class="ms-3">被举报用户: <a href="#">{{ report.reported_user.username }}</a></span>
+                            {% endif %}
+                        </p>
+                        {% if report.product %}
+                        <p class="text-muted small mb-0">
+                            相关商品: <a href="{% url 'products:product_detail' pk=report.product.pk %}">{{ report.product.title }}</a>
+                        </p>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-4 text-end">
+                        {% if report.status == 'pending' or report.status == 'processing' %}
+                            <a href="{% url 'management:report_handle' pk=report.pk %}" class="btn btn-primary btn-sm">
+                                <i class="bi bi-gear"></i> 处理
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                {% if report.handle_result %}
+                <hr>
+                <div class="bg-light p-3 rounded">
+                    <h6 class="fw-bold text-muted">处理结果</h6>
+                    <p class="mb-0">{{ report.handle_result }}</p>
+                    <p class="text-muted small mb-0 mt-1">
+                        处理人: {{ report.handler.username }} 
+                        <span class="ms-2">处理时间: {{ report.handled_at|date:"Y-m-d H:i" }}</span>
+                    </p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    {% endfor %}
+{% else %}
+    <div class="text-center py-5">
+        <i class="bi bi-flag" style="font-size: 4rem; color: #ccc;"></i>
+        <p class="text-muted mt-3">暂无举报记录</p>
+    </div>
+{% endif %}
+{% endblock %}

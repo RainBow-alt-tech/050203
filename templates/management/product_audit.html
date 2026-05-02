@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}商品审核 - 校园二手交易平台{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">
+    <i class="bi bi-check-circle"></i> 商品审核
+</h2>
+
+<ul class="nav nav-tabs mb-4">
+    <li class="nav-item">
+        <a class="nav-link {% if current_status == 'pending' %}active{% endif %}" href="{% url 'management:product_audit_list' %}?status=pending">
+            待审核
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link {% if current_status == 'active' %}active{% endif %}" href="{% url 'management:product_audit_list' %}?status=active">
+            已通过
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link {% if current_status == 'rejected' %}active{% endif %}" href="{% url 'management:product_audit_list' %}?status=rejected">
+            已拒绝
+        </a>
+    </li>
+</ul>
+
+{% if products %}
+    {% for product in products %}
+        <div class="card mb-3">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-2">
+                        {% if product.images.first %}
+                            <img src="{{ product.images.first.image.url }}" class="img-thumbnail" alt="{{ product.title }}" style="height: 100px; object-fit: cover;">
+                        {% else %}
+                            <div class="bg-light d-flex align-items-center justify-content-center" style="height: 100px;">
+                                <i class="bi bi-image text-secondary"></i>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-7">
+                        <h5 class="card-title">{{ product.title }}</h5>
+                        <p class="text-muted mb-1">
+                            卖家: <a href="#">{{ product.seller.username }}</a>
+                            <span class="ms-3">价格: <span class="text-danger fw-bold">¥{{ product.price }}</span></span>
+                        </p>
+                        <p class="card-text text-muted small mb-1">
+                            分类: {{ product.category.name|default:"未分类" }}
+                            <span class="ms-3">类型: {{ product.get_type_display }}</span>
+                        </p>
+                        <p class="card-text text-muted small mb-0">
+                            发布时间: {{ product.created_at|date:"Y-m-d H:i" }}
+                        </p>
+                    </div>
+                    <div class="col-md-3 text-end">
+                        <a href="{% url 'products:product_detail' pk=product.pk %}" class="btn btn-outline-primary btn-sm mb-2">
+                            查看详情
+                        </a>
+                        {% if product.status == 'pending' %}
+                        <div class="d-grid">
+                            <a href="{% url 'management:product_audit_action' pk=product.pk %}" class="btn btn-success btn-sm">
+                                <i class="bi bi-gear"></i> 审核
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+{% else %}
+    <div class="text-center py-5">
+        <i class="bi bi-check-circle" style="font-size: 4rem; color: #ccc;"></i>
+        <p class="text-muted mt-3">暂无待审核商品</p>
+    </div>
+{% endif %}
+{% endblock %}

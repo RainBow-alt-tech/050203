@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}我的收藏 - 校园二手交易平台{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">
+    <i class="bi bi-heart text-danger"></i> 我的收藏
+</h2>
+
+{% if favorites %}
+    <div class="row">
+        {% for favorite in favorites %}
+            <div class="col-md-4 col-lg-3 mb-4">
+                <div class="card product-card h-100">
+                    {% with product=favorite.product %}
+                        {% if product.images.first %}
+                            <img src="{{ product.images.first.image.url }}" class="card-img-top" alt="{{ product.title }}" style="height: 200px; object-fit: cover;">
+                        {% else %}
+                            <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                                <i class="bi bi-image text-secondary" style="font-size: 3rem;"></i>
+                            </div>
+                        {% endif %}
+                        <div class="card-body">
+                            <h5 class="card-title text-truncate">{{ product.title }}</h5>
+                            <p class="price">¥{{ product.price }}
+                                {% if product.original_price %}
+                                    <span class="original-price ms-2">¥{{ product.original_price }}</span>
+                                {% endif %}
+                            </p>
+                            <p class="card-text text-muted small">
+                                <i class="bi bi-eye"></i> {{ product.views }}
+                                <span class="ms-2"><i class="bi bi-heart"></i> {{ product.favorited_by.count }}</span>
+                            </p>
+                        </div>
+                        <div class="card-footer bg-transparent d-flex justify-content-between">
+                            <a href="{% url 'products:product_detail' pk=product.pk %}" class="btn btn-outline-primary btn-sm">
+                                查看详情
+                            </a>
+                            <form method="post" action="{% url 'users:favorite_remove' product_id=product.pk %}" onsubmit="return confirm('确定取消收藏？')">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-outline-danger btn-sm">
+                                    <i class="bi bi-heart-fill"></i> 取消
+                                </button>
+                            </form>
+                        </div>
+                    {% endwith %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="text-center py-5">
+        <i class="bi bi-heart" style="font-size: 4rem; color: #ccc;"></i>
+        <p class="text-muted mt-3">暂无收藏的商品</p>
+        <a href="{% url 'products:product_list' %}" class="btn btn-primary">
+            去逛逛
+        </a>
+    </div>
+{% endif %}
+{% endblock %}

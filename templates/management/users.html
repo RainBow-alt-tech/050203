@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}用户管理 - 校园二手交易平台{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">
+    <i class="bi bi-people"></i> 用户管理
+</h2>
+
+{% if users %}
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>用户</th>
+                            <th>邮箱</th>
+                            <th>手机号</th>
+                            <th>学号</th>
+                            <th>信用分</th>
+                            <th>认证状态</th>
+                            <th>注册时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <img src="{{ user.avatar.url }}" alt="头像" class="avatar-sm me-2">
+                                        {{ user.username }}
+                                        {% if user.is_staff %}
+                                            <span class="badge bg-danger ms-1">管理员</span>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                                <td>{{ user.email }}</td>
+                                <td>{{ user.phone|default:"-" }}</td>
+                                <td>{{ user.student_id|default:"-" }}</td>
+                                <td>
+                                    <span class="{% if user.credit_score >= 80 %}text-success{% elif user.credit_score >= 60 %}text-warning{% else %}text-danger{% endif %} fw-bold">
+                                        {{ user.credit_score }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if user.is_verified %}
+                                        <span class="badge bg-success">已认证</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">未认证</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-muted small">{{ user.date_joined|date:"Y-m-d H:i" }}</td>
+                                <td>
+                                    {% if not user.is_staff %}
+                                        <a href="{% url 'management:user_suspend' user_id=user.id %}" class="btn btn-outline-danger btn-sm">
+                                            <i class="bi bi-ban"></i> 封禁
+                                        </a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+{% else %}
+    <div class="text-center py-5">
+        <i class="bi bi-people" style="font-size: 4rem; color: #ccc;"></i>
+        <p class="text-muted mt-3">暂无用户</p>
+    </div>
+{% endif %}
+{% endblock %}

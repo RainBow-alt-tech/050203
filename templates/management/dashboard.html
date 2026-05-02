@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+{% block title %}管理后台 - 校园二手交易平台{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">
+    <i class="bi bi-gear"></i> 管理后台
+</h2>
+
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="card-title">总用户数</h5>
+                        <h2 class="display-4">{{ total_users }}</h2>
+                        <p class="small">今日新增: {{ new_users_today }}</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-people" style="font-size: 3rem; opacity: 0.5;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="card-title">商品总数</h5>
+                        <h2 class="display-4">{{ total_products }}</h2>
+                        <p class="small">上架中: {{ active_products }}</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-box" style="font-size: 3rem; opacity: 0.5;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="card-title">交易总数</h5>
+                        <h2 class="display-4">{{ total_transactions }}</h2>
+                        <p class="small">已完成: {{ completed_transactions }}</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-receipt" style="font-size: 3rem; opacity: 0.5;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card bg-danger text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="card-title">待处理举报</h5>
+                        <h2 class="display-4">{{ pending_reports }}</h2>
+                        <p class="small">需要尽快处理</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-exclamation-triangle" style="font-size: 3rem; opacity: 0.5;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-receipt"></i> 最近交易</span>
+                <a href="{% url 'transactions:transaction_list' %}" class="btn btn-sm btn-outline-primary">查看全部</a>
+            </div>
+            <div class="card-body">
+                {% if recent_transactions %}
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>编号</th>
+                                    <th>商品</th>
+                                    <th>价格</th>
+                                    <th>状态</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for t in recent_transactions %}
+                                    <tr>
+                                        <td>#{{ t.id }}</td>
+                                        <td class="text-truncate" style="max-width: 150px;">{{ t.product.title }}</td>
+                                        <td>¥{{ t.price }}</td>
+                                        <td>
+                                            <span class="badge 
+                                                {% if t.status == 'completed' %}bg-success
+                                                {% elif t.status == 'pending' %}bg-warning
+                                                {% else %}bg-secondary{% endif %}">
+                                                {{ t.get_status_display }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-center text-muted py-3">暂无交易记录</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-people"></i> 最近注册用户</span>
+                <a href="{% url 'management:user_list' %}" class="btn btn-sm btn-outline-primary">查看全部</a>
+            </div>
+            <div class="card-body">
+                {% if recent_users %}
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>用户名</th>
+                                    <th>邮箱</th>
+                                    <th>信用分</th>
+                                    <th>注册时间</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for u in recent_users %}
+                                    <tr>
+                                        <td>{{ u.username }}</td>
+                                        <td>{{ u.email }}</td>
+                                        <td>{{ u.credit_score }}</td>
+                                        <td class="text-muted small">{{ u.date_joined|date:"Y-m-d H:i" }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-center text-muted py-3">暂无用户</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-eye"></i> 待审核商品</span>
+                <a href="{% url 'management:product_audit_list' %}" class="btn btn-sm btn-outline-primary">去审核</a>
+            </div>
+            <div class="card-body text-center">
+                <h2 class="display-4 text-warning">{{ pending_products }}</h2>
+                <p class="text-muted">件商品等待审核</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-currency-yen"></i> 交易金额统计</span>
+            </div>
+            <div class="card-body text-center">
+                <h2 class="display-4 text-success">¥{{ revenue }}</h2>
+                <p class="text-muted">累计交易金额</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-grid-3x2-gap-fill"></i> 快捷操作
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 mb-2">
+                        <a href="{% url 'management:product_audit_list' %}" class="btn btn-outline-primary w-100">
+                            <i class="bi bi-check-circle"></i> 商品审核
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{% url 'management:user_list' %}" class="btn btn-outline-primary w-100">
+                            <i class="bi bi-people"></i> 用户管理
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{% url 'management:report_list' %}" class="btn btn-outline-primary w-100">
+                            <i class="bi bi-flag"></i> 举报处理
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{% url 'transactions:transaction_list' %}" class="btn btn-outline-primary w-100">
+                            <i class="bi bi-receipt"></i> 交易记录
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
