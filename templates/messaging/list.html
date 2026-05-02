@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}站内消息 - 校园二手交易平台{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <i class="bi bi-envelope"></i> 消息列表
+            </div>
+            <div class="list-group list-group-flush" style="max-height: 600px; overflow-y: auto;">
+                {% for conv_info in conversations %}
+                    <a href="{% url 'messaging:conversation_detail' pk=conv_info.conversation.pk %}" 
+                       class="list-group-item list-group-item-action {% if conv_info.unread_count > 0 %}bg-light{% endif %}">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div class="d-flex">
+                                <img src="{{ conv_info.other_user.avatar.url }}" alt="头像" class="avatar-md me-2">
+                                <div class="ms-2">
+                                    <h6 class="mb-0">{{ conv_info.other_user.username }}</h6>
+                                    {% if conv_info.last_message %}
+                                        <p class="text-muted small mb-0 text-truncate" style="max-width: 200px;">
+                                            {% if conv_info.last_message.sender == user %}
+                                                我: {{ conv_info.last_message.content }}
+                                            {% else %}
+                                                {{ conv_info.last_message.content }}
+                                            {% endif %}
+                                        </p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="text-end">
+                                {% if conv_info.unread_count > 0 %}
+                                    <span class="badge bg-danger rounded-pill">{{ conv_info.unread_count }}</span>
+                                {% endif %}
+                                {% if conv_info.last_message %}
+                                    <small class="text-muted d-block">{{ conv_info.last_message.created_at|date:"H:i" }}</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </a>
+                {% empty %}
+                    <div class="list-group-item text-center py-5">
+                        <i class="bi bi-envelope text-secondary" style="font-size: 3rem;"></i>
+                        <p class="text-muted mt-2">暂无消息</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-8">
+        <div class="card h-100">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-arrow-left text-secondary" style="font-size: 3rem;"></i>
+                <p class="text-muted mt-3">选择一个对话查看消息</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

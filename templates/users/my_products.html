@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}我的商品 - 校园二手交易平台{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-box"></i> 我的商品</h2>
+    <a href="{% url 'products:product_create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> 发布新商品
+    </a>
+</div>
+
+<ul class="nav nav-tabs mb-4">
+    <li class="nav-item">
+        <a class="nav-link active" href="#">全部</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="#">出售中</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="#">已售出</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="#">待审核</a>
+    </li>
+</ul>
+
+{% if products %}
+    <div class="row">
+        {% for product in products %}
+            <div class="col-md-4 col-lg-3 mb-4">
+                <div class="card product-card h-100">
+                    <div class="position-relative">
+                        {% if product.images.first %}
+                            <img src="{{ product.images.first.image.url }}" class="card-img-top" alt="{{ product.title }}" style="height: 200px; object-fit: cover;">
+                        {% else %}
+                            <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                                <i class="bi bi-image text-secondary" style="font-size: 3rem;"></i>
+                            </div>
+                        {% endif %}
+                        <span class="badge 
+                            {% if product.status == 'active' %}bg-success
+                            {% elif product.status == 'sold' %}bg-secondary
+                            {% elif product.status == 'pending' %}bg-warning
+                            {% elif product.status == 'rejected' %}bg-danger
+                            {% else %}bg-secondary{% endif %} 
+                            position-absolute top-2 end-2">
+                            {{ product.get_status_display }}
+                        </span>
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title text-truncate">{{ product.title }}</h5>
+                        <p class="price">¥{{ product.price }}</p>
+                        <p class="card-text text-muted small">
+                            <i class="bi bi-eye"></i> {{ product.views }}
+                            <span class="ms-2"><i class="bi bi-heart"></i> {{ product.favorited_by.count }}</span>
+                        </p>
+                    </div>
+                    <div class="card-footer bg-transparent d-flex justify-content-between">
+                        <a href="{% url 'products:product_detail' pk=product.pk %}" class="btn btn-outline-primary btn-sm">
+                            查看
+                        </a>
+                        <div>
+                            <a href="{% url 'products:product_edit' pk=product.pk %}" class="btn btn-outline-warning btn-sm">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <form method="post" action="{% url 'products:product_delete' pk=product.pk %}" class="d-inline" onsubmit="return confirm('确定下架该商品？')">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-outline-danger btn-sm">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="text-center py-5">
+        <i class="bi bi-box" style="font-size: 4rem; color: #ccc;"></i>
+        <p class="text-muted mt-3">您还没有发布过商品</p>
+        <a href="{% url 'products:product_create' %}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> 发布第一个商品
+        </a>
+    </div>
+{% endif %}
+{% endblock %}
